@@ -7,6 +7,9 @@ history for spec section 15 of
 from the kernel repository: the witness history must not be the
 witnessed history's own repo.
 
+There is no code here: signed checkpoints, the key registry and
+this page. To check a log, see [How to verify a log](#how-to-verify-a-log).
+
 ## What is here
 
 One signed checkpoint per file, at
@@ -15,7 +18,8 @@ zero-padded to six digits). A checkpoint is a small JSON document
 whose signed body states, for one log: the log's identity
 (`log_id` = the hash of its genesis entry), a prefix length
 (`log_length`), the hash of the entry at that length
-(`head_hash`), and the spec version (`jacquard/0.5`). The full
+(`head_hash`), and the spec version (`spec`: `jacquard/0.5` on the
+earliest checkpoints, `jacquard/0.6` on later ones). The full
 format — body keys, envelope, verification procedure, honest
 limits — is spec section 15 in the kernel repository.
 
@@ -80,7 +84,8 @@ This repository is append-only by discipline, and its history is
 the evidence: the publisher only ever **adds** commits — one
 commit per checkpoint, adding exactly that checkpoint's file (the
 first commit adds this README and `pubkey.txt`) — and never
-amends, rebases or force-pushes. If you mirror this repository,
+amends, rebases or force-pushes. (Changes to this page and to
+`keys.json` arrive as their own commits.) If you mirror this repository,
 a silent rewrite of published checkpoints becomes detectable in
 exactly the way a silent rewrite of a log is not. Weigh any
 deviation from the append-only shape accordingly.
@@ -95,11 +100,14 @@ key and no kernel state). From the kernel repository root:
 ```
 python3 tools/jqanchor.py verify <presented-log.jsonl> \
     --checkpoints <path-to-this-repo-clone> \
-    --pubkey 1aa240acef0058b732e6093e3728e65a6d95a4178f77664ea92772bfb3072be5
+    --keys <path-to-this-repo-clone>
 ```
 
-The single-key form above remains valid for histories signed
-under one key. The command prints a JSON result and exits 0, 1 or 3. Outcomes
+The verifier needs the `cryptography` package
+(`pip install cryptography`). A history signed under one key can
+also be checked with `--pubkey <hex>` in place of `--keys`; the
+proof log's history spans the rotation, so it needs `--keys`.
+The command prints a JSON result and exits 0, 1 or 3. Outcomes
 (spec 15.5): `verified` (fully anchored, tail 0),
 `verified_to_anchor` (anchored prefix verified; `anchored_length`
 and `unanchored_tail` reported as distinct numbers — an extension
